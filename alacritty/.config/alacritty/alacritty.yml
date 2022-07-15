@@ -70,6 +70,8 @@ key_bindings:
   - { key: K, mods: Command, chars: "\x01\x0c" }
   # Navigate to previous window in tmux
   - { key: J, mods: Command, chars: "\x01\x08" }
+  # Split screen vertically in tmux
+  - { key: E, mods: Command|Shift, chars: "\x01%" }
   # Navigate to next session in tmux
   - { key: Key0, mods: Command, chars: "\x01)" }
   # Navigate to previous session in tmux
