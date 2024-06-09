@@ -5,8 +5,6 @@ local keymap = vim.keymap.set
 
 --Remap space as leader key
 keymap("", "<Space>", "<nop>", opts)
-vim.g.mapleader = " "
-vim.g.maplocalleader = " "
 
 -- Modes
 --	 normal mode = "n"
@@ -33,8 +31,8 @@ keymap("n", "<M-Up>", "<cmd>resize +2<CR>", opts)
 keymap("n", "<M-Down>", "<cmd>resize -2<CR>", opts)
 keymap("n", "<M-Left>", "<cmd>vertical resize +2<CR>", opts)
 keymap("n", "<M-Right>", "<cmd>vertical resize -2<CR>", opts)
-keymap("n", "<leader>vv", "<cmd>silent !tmux split-window -h<CR>", opts)
-keymap("n", "<leader>vh", "<cmd>silent !tmux split-window<CR>", opts)
+keymap("n", "<leader>vv", "<cmd>vsplit<CR>", opts)
+keymap("n", "<leader>vh", "<cmd>split<CR>", opts)
 
 -- Buffer commands
 keymap("n", "<leader>qb", ":bd<CR>", opts)
@@ -48,7 +46,7 @@ keymap("i", "<C-c>", "<ESC>", opts)
 -- Stay in indent mode
 keymap("v", "<", "<gv", opts)
 keymap("v", ">", ">gv", opts)
-keymap("v", "y", "<Plug>OSCYankVisual", opts)
+keymap("v", "<leader>y", "<Plug>OSCYankVisual", opts)
 
 -- Move text up and down
 keymap("v", "<S-j>", ":m .+1<CR>==", opts)
@@ -64,16 +62,17 @@ keymap("x", "<A-k>", ":move '<-2<CR>gv-gv", opts)
 
 -- Telescope
 keymap("n", "<C-f>", "<cmd>Telescope find_files<CR>", opts)
-keymap("n", "<M-p>", "<cmd>Telescope find_files<CR>", opts)
 keymap("n", "<leader>dn", "<cmd>Telescope find_files cwd=~/.config/nvim/<CR>", opts)
 keymap("n", "<leader>do", "<cmd>Telescope find_files cwd=~/Documents/zet/<CR>", opts)
 keymap("n", "<leader>df", "<cmd>lua require'telescope.builtin'.find_files( { cwd = vim.fn.expand('%:p:h') })<CR>", opts)
 keymap("n", "<leader>db", "<cmd>lua require'telescope.builtin'.buffers()<CR>", opts)
-keymap("n", "<leader>dc", "<cmd>lua require'telescope.builtin'.colorscheme()<CR>", opts)
 keymap("n", "<leader>dr", "<cmd>lua require'telescope.builtin'.registers()<CR>", opts)
 keymap("n", "<leader>dg", "<cmd>lua require'telescope.builtin'.live_grep()<CR>", opts)
 keymap("n", "<leader>dd", "<cmd>Telescope diagnostics<CR>", opts)
 keymap("n", "<leader>du", "<cmd>Telescope undo<CR>", opts)
+
+-- Huez
+keymap("n", "<leader>dc", "<cmd>Huez<CR>", opts)
 
 -- Fodase plugins
 keymap("n", "<leader>tt", "<cmd>TroubleToggle workspace_diagnostics<cr>", opts)
