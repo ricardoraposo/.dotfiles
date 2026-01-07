@@ -1,7 +1,7 @@
 shell-integration = zsh
 
-font-family = Geist Mono
-font-size = 10
+font-family = Comic Code Ligatures
+font-size = 12
 font-thicken = true
 font-thicken-strength = 200
 
@@ -9,9 +9,6 @@ font-variation = wght=600
 
 adjust-cell-height = 1
 adjust-cell-width = -10%
-
-window-decoration = false
-gtk-titlebar = false
 
 copy-on-select = clipboard
 confirm-close-surface = false
@@ -25,4 +22,5 @@ keybind = alt+v=paste_from_clipboard
 keybind = alt+c=copy_to_clipboard
 keybind = option+c=text:ç
 
-theme = Everblush
+theme = vscode-dark
+keybind = shift+enter=text:\x1b\r
