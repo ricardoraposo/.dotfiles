@@ -82,3 +82,10 @@ export PATH=/home/rick/.opencode/bin:$PATH
 
 # bun completions
 [ -s "/home/rick/.bun/_bun" ] && source "/home/rick/.bun/_bun"
+
+# >>> Codex installer >>>
+export PATH="/home/rick-arvore/.local/bin:$PATH"
+# <<< Codex installer <<<
+
+# kimi-code
+export PATH="/home/rick-arvore/.kimi-code/bin:$PATH"

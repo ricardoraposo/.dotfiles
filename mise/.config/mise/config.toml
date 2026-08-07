@@ -3,7 +3,7 @@ paranoid = false
 
 [tools]
 ruby = "2.7.2"
-"gem:bundler" = "latest"
+"gem:bundler" = "2.4.22"
 elixir = "1.18.3-otp-27"
 erlang = "27.3.3"
 node = "26.1.0"

@@ -48,6 +48,56 @@ warp-toggle() {
 
 pi() { TERM=xterm-kitty command pi "$@"; }
 
+bt() {
+  local sel mac name
+  sel=$(
+    bluetoothctl devices |
+      while read -r _ addr rest; do
+        if bluetoothctl info "$addr" | grep -q "Connected: yes"; then
+          printf '● %s\t%s\n' "$rest" "$addr"
+        else
+          printf '○ %s\t%s\n' "$rest" "$addr"
+        fi
+      done |
+        fzf --with-nth=1 --delimiter=$'\t' \
+        --margin 15% --border=rounded --color bg+:-1 \
+        --header 'enter: toggle connection'
+      ) || return
+      mac=$(cut -f2 <<< "$sel")
+      name=$(cut -f1 <<< "$sel" | sed 's/^[●○] //')
+      if bluetoothctl info "$mac" | grep -q "Connected: yes"; then
+        echo "disconnecting $name…"; bluetoothctl disconnect "$mac"
+      else
+        echo "connecting $name…"; bluetoothctl connect "$mac"
+      fi
+}
+
+btc() {
+  local sel mac name
+  sel=$(
+    bluetoothctl devices |
+      while read -r _ addr rest; do
+        if bluetoothctl info "$addr" | grep -q "Connected: yes"; then
+          printf '● %s\t%s\n' "$rest" "$addr"
+        else
+          printf '○ %s\t%s\n' "$rest" "$addr"
+        fi
+      done |
+        fzf --with-nth=1 --delimiter=$'\t' \
+        --margin 15% --border=rounded --color bg+:-1 \
+        --header 'enter: (re)connect'
+      ) || return
+      mac=$(cut -f2 <<< "$sel")
+      name=$(cut -f1 <<< "$sel" | sed 's/^[●○] //')
+      if bluetoothctl info "$mac" | grep -q "Connected: yes"; then
+        echo "reconnecting $name…"
+        bluetoothctl disconnect "$mac"
+      else
+        echo "connecting $name…"
+      fi
+      bluetoothctl connect "$mac"
+}
+
 alias env_sandbox="export AWS_PROFILE=arvore-stg && 
     aws eks update-kubeconfig \
     --name arvore-stg-eks \
@@ -106,6 +156,8 @@ alias d="docker"
 alias dc="docker compose"
 alias dsp="docker system prune -af"
 alias dcr="docker container run"
+
+alias claude="claude --dangerously-skip-permissions"
 
 alias k="kubectl"
 alias h="herdr"
