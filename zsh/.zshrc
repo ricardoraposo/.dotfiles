@@ -75,6 +75,8 @@ elif [[ "$(uname)" == "Darwin" ]]; then
   export PATH=/home/rick/.opencode/bin:$PATH
 fi
 
+[ -f "$HOME/ai-scripts/shell/cpath.zsh" ] && source "$HOME/ai-scripts/shell/cpath.zsh"
+
 
 
 # opencode

@@ -15,13 +15,15 @@ ai-scripts/
 │   ├── list_states.sh
 │   ├── introspect_schema.sh
 │   └── update_issue_state.sh
-└── slack/            # Slack API integration scripts
-    ├── send_message.sh
-    ├── send_pr_simple.sh
-    ├── send_pr_link.sh
-    ├── get_history.sh
-    ├── delete_message.sh
-    └── delete_messages_batch.sh
+├── slack/            # Slack API integration scripts
+│   ├── send_message.sh
+│   ├── send_pr_simple.sh
+│   ├── send_pr_link.sh
+│   ├── get_history.sh
+│   ├── delete_message.sh
+│   └── delete_messages_batch.sh
+└── shell/            # zsh functions sourced from ~/.zshrc
+    └── cpath.zsh
 ```
 
 ### Folder Purposes
@@ -29,6 +31,7 @@ ai-scripts/
 - **command/**: Contains composite scripts that combine functionality from multiple API integrations. These scripts orchestrate workflows across Linear and Slack (e.g., fetching task details from Linear and posting to Slack).
 - **linear/**: Scripts for interacting with the Linear API using GraphQL queries.
 - **slack/**: Scripts for interacting with the Slack API using REST endpoints.
+- **shell/**: zsh functions for the interactive shell, sourced from `~/.zshrc` (e.g. `cpath` copies a project's path to the clipboard). These are zsh, not bash, and are not executable.
 
 ## Shell Script Guidelines
 
