@@ -8,7 +8,9 @@ sudo dnf copr enable lihaohong/yazi
 sudo dnf -y install \
        ninja-build cmake gcc gcc-c++ make autoconf \
        gettext curl glibc-gconv-extra git zsh stow wget fd-find \
-       openssl-devel ncurses-devel wxGTK-devel lazygit pass pass-otp yazi zathura zathura-pdf-poppler
+       openssl-devel ncurses-devel wxGTK-devel lazygit pass pass-otp yazi zathura zathura-pdf-poppler \
+       bat jq tmux btop \
+       sway swaybg swaylock waybar rofi kanshi grim slurp wl-clipboard network-manager-applet pavucontrol
 
 # change shell to zsh if not already zsh
 if [ "$SHELL" != "$(which zsh)" ]; then
@@ -31,20 +33,12 @@ fi
 
 rm -rf ~/.zshrc ~/.bashrc
 
-cd ~/.dotfiles
+~/.dotfiles/link.sh
 
-stow zsh
-stow nvim
-stow kitty
-stow opencode
-stow starship
-stow ai-scripts
-stow sway
-stow waybar
+systemctl --user daemon-reload
+systemctl --user enable --now audio-autoswitch.service
 
-cd ..
-
-source ~/.zshrc
+export PATH="$HOME/.local/bin:$PATH"
 
 mise install
 

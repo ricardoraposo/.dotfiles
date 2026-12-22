@@ -48,8 +48,4 @@ else
   echo "mods já está instalado"
 fi
 
-stowFolders=("zsh" "yabai" "nvim" "kitty")
-for folder in ${stowFolders[@]}
-do
-    stow $folder
-done
+"$(dirname "$0")/link.sh"
