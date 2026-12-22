@@ -28,5 +28,6 @@ git clone git@github.com:ricardoraposo/.dotfiles.git ~/.dotfiles
 
 - This repo is public. Tokens go in `~/.zsh_tokens`, which stays on the machine.
 - `opencode` and `herdr` write sessions and logins next to their config. `link.sh` links them file by file, so that state stays in `$HOME`.
+- `fonts` holds only open source fonts. Paid ones go straight to `~/.local/share/fonts`, outside the repo.
 - A new tool that needs the `PATH` gets one line in the `path=( )` list of `zsh/.zshrc`. Installers like to append their own block at the end of the file: move it there.
 - New package: create `name/.config/...`, add it to the list in `link.sh`, run `./link.sh name`.
