@@ -1,0 +1,11 @@
+[Unit]
+Description=Troca a saida de audio ao conectar/desconectar fone Bluetooth
+After=wireplumber.service pipewire-pulse.service
+
+[Service]
+ExecStart=%h/.local/bin/audio-autoswitch
+Restart=always
+RestartSec=2
+
+[Install]
+WantedBy=default.target

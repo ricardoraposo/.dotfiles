@@ -1,0 +1,9 @@
+[Desktop Entry]
+Name=Openscreen
+Exec=/home/rick-arvore/.local/bin/openscreen %U
+Terminal=false
+Type=Application
+Icon=openscreen
+StartupWMClass=Openscreen
+Comment=Record your screen and polish the demo
+Categories=AudioVideo;

@@ -1,0 +1,4 @@
+#!/bin/sh
+OPENSCREEN_FFMPEG_PATH=/usr/bin/ffmpeg \
+OPENSCREEN_LINUX_CURSOR_HELPER_EXE="$HOME/.local/lib/openscreen-wlr/openscreen-pipewire-helper" \
+exec /opt/Openscreen/openscreen --password-store=gnome-libsecret "$@"

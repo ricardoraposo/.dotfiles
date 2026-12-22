@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+# Troca a saída de áudio automaticamente:
+#   fone Bluetooth conectou    -> som vai pro fone
+#   fone Bluetooth desconectou -> som volta pro alto-falante do notebook
+# Roda como serviço: systemctl --user status audio-autoswitch
+set -u
+
+NOTEBOOK_SINK="alsa_output.pci-0000_00_1f.3.analog-stereo"
+
+bt_sink() {
+  pactl list short sinks | awk '$2 ~ /^bluez_output\./ { print $2; exit }'
+}
+
+last_bt=""
+sync_default() {
+  local bt
+  bt=$(bt_sink)
+  if [[ -n $bt && $bt != "$last_bt" ]]; then
+    echo "Fone conectado ($bt) -> trocando para o fone"
+    pactl set-default-sink "$bt"
+  elif [[ -z $bt && -n $last_bt ]]; then
+    echo "Fone desconectado -> voltando para o notebook"
+    pactl set-default-sink "$NOTEBOOK_SINK"
+  fi
+  last_bt=$bt
+}
+
+sync_default
+
+pactl subscribe | while read -r line; do
+  [[ $line == "Event 'new' on sink #"* || $line == "Event 'remove' on sink #"* ]] || continue
+  # Espera 1s antes de decidir: ao trocar de perfil (A2DP <-> chamada) o sink
+  # do fone é removido e recriado, e não queremos piscar pro notebook no meio.
+  sleep 1
+  sync_default
+done

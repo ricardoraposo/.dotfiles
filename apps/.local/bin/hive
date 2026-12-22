@@ -1,0 +1,54 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+REPO="${HIVE_REPO:-$HOME/Projects/Repos/hive}"
+STATE="${XDG_STATE_HOME:-$HOME/.local/state}/hive"
+LOG="$STATE/launcher.log"
+STAMP="$STATE/build-stamp"
+APP_LOCK_STAMP="$STATE/app-lock"
+SERVER_LOCK_STAMP="$STATE/server-lock"
+ICON="$REPO/app/assets/icon.png"
+
+mkdir -p "$STATE"
+export PATH="$HOME/.local/share/mise/shims:$HOME/.local/bin:$PATH"
+
+notify() { command -v notify-send >/dev/null 2>&1 && notify-send -a Hive -i "$ICON" Hive "$1" || true; }
+die() { notify "$1"; echo "$(date -Is) $1" >>"$LOG"; exit 1; }
+
+cd "$REPO" || die "Repositório não encontrado em $REPO"
+
+mode="open"
+case "${1:-}" in
+  --update) shift; mode="update" ;;
+  --build) shift; mode="build" ;;
+esac
+
+if [[ "$mode" == "update" ]]; then
+  notify "Buscando atualização…"
+  git pull --ff-only >>"$LOG" 2>&1 || notify "git pull falhou, abrindo a versão atual. Log: $LOG"
+fi
+
+head="$(git rev-parse HEAD 2>/dev/null || echo sem-git)"
+app_lock="$(sha256sum app/package-lock.json | cut -c1-16)"
+server_lock="$(sha256sum server/package-lock.json | cut -c1-16)"
+current="$head-$app_lock-$server_lock"
+
+if [[ ! -f app/assets/dist/hive.mjs || ! -f app/build.json || "$(cat "$STAMP" 2>/dev/null)" != "$current" ]]; then
+  notify "Compilando a versão nova…"
+  {
+    echo "=== $(date -Is) build $current ==="
+    if [[ ! -d app/node_modules || "$(cat "$APP_LOCK_STAMP" 2>/dev/null)" != "$app_lock" ]]; then
+      npm --prefix app ci --no-audit --no-fund && printf '%s' "$app_lock" >"$APP_LOCK_STAMP"
+    fi
+    if [[ ! -d server/node_modules || "$(cat "$SERVER_LOCK_STAMP" 2>/dev/null)" != "$server_lock" ]]; then
+      npm --prefix server ci --no-audit --no-fund --omit=dev && printf '%s' "$server_lock" >"$SERVER_LOCK_STAMP"
+    fi
+    npm --prefix app run stamp && npm --prefix app run build
+  } >>"$LOG" 2>&1 || die "Falha ao compilar o Hive. Log: $LOG"
+  printf '%s' "$current" >"$STAMP"
+fi
+
+[[ "$mode" == "build" ]] && { echo "build ok: $current"; exit 0; }
+
+cd "$REPO/app"
+exec ./node_modules/.bin/electron --class=Hive . "$@"

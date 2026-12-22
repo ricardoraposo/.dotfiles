@@ -1,0 +1,62 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+if [[ $EUID -eq 0 ]]; then
+  echo "run without sudo: the script asks for sudo only to install" >&2
+  exit 1
+fi
+
+repo=https://downloads.claude.ai/claude-desktop/apt/stable
+template="$HOME/.local/share/claude-desktop-rpm/claude-desktop.spec"
+work="$HOME/.cache/claude-desktop-rpm"
+force="${1:-}"
+
+index=$(curl -fsSL "$repo/dists/stable/main/binary-amd64/Packages")
+latest=$(grep '^Version:' <<<"$index" | awk '{print $2}' | sort -V | tail -1)
+entry=$(awk -v v="$latest" 'BEGIN{RS=""} $0 ~ "\nVersion: "v"\n" {print}' <<<"$index")
+filename=$(awk '/^Filename:/{print $2}' <<<"$entry")
+sha=$(awk '/^SHA256:/{print $2}' <<<"$entry")
+installed=$(rpm -q --qf '%{VERSION}' claude-desktop 2>/dev/null || echo none)
+
+echo "installed: $installed  latest: $latest"
+if [[ "$installed" == "$latest" && "$force" != "--force" ]]; then
+  echo "already up to date"
+  exit 0
+fi
+
+rpm_glob="$work/rpmbuild/RPMS/x86_64/claude-desktop-$latest-*.rpm"
+built=$(compgen -G "$rpm_glob" | head -1 || true)
+
+if [[ -n "$built" && "$force" != "--force" ]]; then
+  echo "reusing $built"
+else
+  rm -rf "$work" && mkdir -p "$work/deb/root" "$work/rpmbuild"
+  deb="$work/deb/claude-desktop_${latest}_amd64.deb"
+  curl -fL --progress-bar -o "$deb" "$repo/$filename"
+  echo "$sha  $deb" | sha256sum -c -
+
+  (cd "$work/deb" && ar x "$deb")
+  data=$(ls "$work/deb"/data.tar.*)
+  tar -xf "$data" -C "$work/deb/root"
+
+  spec="$work/claude-desktop.spec"
+  sed -e "s|^%global payload_root .*|%global payload_root $work/deb/root|" \
+      -e "s|^Version: .*|Version:        $latest|" \
+      -e "s|^Release: .*|Release:        1.repack%{?dist}|" \
+      "$template" > "$spec"
+
+  if ! rpmbuild -bb --define "_topdir $work/rpmbuild" "$spec" >"$work/rpmbuild.log" 2>&1; then
+    tail -30 "$work/rpmbuild.log"
+    exit 1
+  fi
+  rm -rf "$work/deb"
+  built=$(compgen -G "$rpm_glob" | head -1)
+fi
+
+echo "installing $built"
+sudo dnf install -y "$built"
+
+if pgrep -f /usr/lib/claude-desktop/claude-desktop >/dev/null; then
+  echo
+  echo "Claude Desktop is open: quit and reopen it to load $latest"
+fi

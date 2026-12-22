@@ -1,0 +1,26 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=Ledge
+GenericName=Notas na borda da tela
+Comment=Ledge, rodando direto do repositório
+Exec=/home/rick-arvore/.local/bin/ledge all
+Icon=/home/rick-arvore/Projects/Repos/ledge/data/io.github.ricardoraposo.Ledge.svg
+Terminal=false
+StartupNotify=false
+StartupWMClass=io.github.ricardoraposo.Ledge
+Categories=Utility;
+Keywords=notes;sticky;todo;daily;ledge;notas;
+Actions=new;daily;update;
+
+[Desktop Action new]
+Name=Nova nota
+Exec=/home/rick-arvore/.local/bin/ledge new
+
+[Desktop Action daily]
+Name=Daily de hoje
+Exec=/home/rick-arvore/.local/bin/ledge daily
+
+[Desktop Action update]
+Name=Atualizar e abrir (git pull)
+Exec=/home/rick-arvore/.local/bin/ledge --update all

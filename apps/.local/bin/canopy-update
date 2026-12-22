@@ -1,0 +1,49 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+REPO="${CANOPY_REPO:-$HOME/Projects/Work/arvore-hub/canopy}"
+EXT_DIR="$REPO/extension"
+
+cd "$REPO"
+
+if [ -n "$(git status --porcelain)" ]; then
+  echo "✗ working tree sujo em $REPO — commita ou guarda antes de atualizar"
+  git status --short
+  exit 1
+fi
+
+before=$(git rev-parse HEAD)
+git pull --ff-only
+after=$(git rev-parse HEAD)
+
+if [ "$before" = "$after" ]; then
+  echo "· já estava atualizado ($(git rev-parse --short HEAD))"
+  exit 0
+fi
+
+changed=$(git diff --name-only "$before" "$after")
+echo "· $before → $after"
+
+if grep -qE '^(package\.json|pnpm-lock\.yaml)$' <<<"$changed"; then
+  echo "· dependências mudaram, rodando pnpm install"
+  pnpm install --frozen-lockfile
+fi
+
+if grep -qE '^(src/|bin/|cockpit/|skills/)' <<<"$changed"; then
+  echo "· daemon mudou, reiniciando"
+  systemctl --user restart canopy.service
+  sleep 3
+  systemctl --user is-active --quiet canopy.service \
+    && echo "  ✓ canopy.service ativo" \
+    || { echo "  ✗ canopy.service NÃO subiu — journalctl --user -u canopy -n 30"; exit 1; }
+fi
+
+if grep -q '^extension/' <<<"$changed"; then
+  echo
+  echo "⚠ extension/ mudou — RECARREGUE a extensão no navegador:"
+  echo "    helium://extensions → Canopy Bridge → ⟳"
+  echo "    (carregada de $EXT_DIR)"
+  echo "  Sem isso, daemon e extensão ficam descasados e o socket cai a cada ~80s."
+else
+  echo "· extension/ intacta, nada a fazer no navegador"
+fi

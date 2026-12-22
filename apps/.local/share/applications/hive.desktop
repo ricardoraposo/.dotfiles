@@ -1,0 +1,19 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=Hive
+GenericName=Mosaico de sessões de agentes
+Comment=Hive da Árvore, rodando direto do repositório dev-workspaces
+Exec=/home/rick-arvore/.local/bin/hive %U
+Icon=/home/rick-arvore/Projects/Work/arvore-hub/dev-workspaces/app/assets/icon.png
+Terminal=false
+StartupNotify=true
+StartupWMClass=Hive
+Categories=Development;
+MimeType=x-scheme-handler/hive;
+Keywords=hive;arvore;claude;seats;
+Actions=update;
+
+[Desktop Action update]
+Name=Atualizar e abrir (git pull)
+Exec=/home/rick-arvore/.local/bin/hive --update

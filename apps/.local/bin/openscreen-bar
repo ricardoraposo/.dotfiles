@@ -1,0 +1,16 @@
+#!/bin/sh
+if [ -z "$SWAYSOCK" ]; then
+    SWAYSOCK=$(ls -t /run/user/"$(id -u)"/sway-ipc.*.sock 2>/dev/null | head -n 1)
+    export SWAYSOCK
+fi
+[ -n "$SWAYSOCK" ] || exit 0
+bar='[app_id="openscreen" title="^openscreen$"]'
+is_hidden() {
+    swaymsg -t get_tree | jq -e '[recurse(.nodes[]?, .floating_nodes[]?) | select(.app_id? == "openscreen" and .name == "openscreen") | .rect.x > 10000] | any' >/dev/null
+}
+case "$1" in
+    hide) swaymsg -q "$bar move position 20000 20000" ;;
+    show) swaymsg -q "$bar move position center" ;;
+    toggle) if is_hidden; then "$0" show; else "$0" hide; fi ;;
+    *) echo "usage: openscreen-bar hide|show|toggle" >&2; exit 1 ;;
+esac
