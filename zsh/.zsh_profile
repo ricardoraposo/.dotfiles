@@ -46,8 +46,6 @@ warp-toggle() {
   fi
 }
 
-pi() { TERM=xterm-kitty command pi "$@"; }
-
 bt() {
   local sel mac name
   sel=$(

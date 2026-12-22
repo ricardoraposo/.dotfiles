@@ -1,93 +1,54 @@
-eval "$(starship init zsh)"
-
-plugins=(git vi-mode direnv)
-
-source $HOME/.oh-my-zsh/oh-my-zsh.sh
-source $HOME/.zsh_profile
-if [ -f "$HOME/.zsh_tokens" ]; then source $HOME/.zsh_tokens; fi
+[ -x "$HOME/.local/bin/mise" ] && eval "$("$HOME/.local/bin/mise" activate zsh)"
 
 export EDITOR="nvim"
 export NOTES="$HOME/Documents/zet"
 export SCRIPTS="$HOME/.dotfiles/scripts"
-export ZSH_COMPDUMP="$HOME/.cache/zsh/zcompdump"
-export DOTNET_ROOT=/usr/local/share/dotnet
-
 export TREE_PATH="$HOME/Projects/Work"
 
-# export PATH="$BUN_INSTALL/bin:$SCRIPTS:$HOME/.zen/zen:$HOME/.local/bin:$GOPATH/bin:$TREE_PATH/machado/bin:$HOME/.local/bin/lua-5.4.8/src:$PATH"
-export PATH="$BUN_INSTALL/bin:$SCRIPTS:$HOME/.zen/zen:$HOME/.local/bin:$TREE_PATH/machado/bin:$PATH"
+# prompt and plugins (oh-my-zsh runs compinit)
+export ZSH_COMPDUMP="$HOME/.cache/zsh/zcompdump"
+mkdir -p "${ZSH_COMPDUMP:h}"
+[ -d "$HOME/.zsh/completions" ] && fpath=("$HOME/.zsh/completions" $fpath)
+plugins=(git vi-mode direnv)
+source "$HOME/.oh-my-zsh/oh-my-zsh.sh"
+eval "$(starship init zsh)"
 
-
-eval "$(~/.local/bin/mise activate zsh)"
+# aliases, functions, keybinds
+source "$HOME/.zsh_profile"
+source "$HOME/.config/zsh/cpath.zsh"
 source <(fzf --zsh)
+
+# secrets: lives only on this machine, never in the repo
+[ -f "$HOME/.zsh_tokens" ] && source "$HOME/.zsh_tokens"
 
 if [[ "$(uname)" == "Linux" ]]; then
   export DOCKER_HOST=unix:///var/run/docker.sock
-
-
-  autoload -Uz compinit && compinit
-
-
-  if test -d "$HOME/.datagrip"; then
-    export PATH="$PATH:$HOME/.datagrip/bin"
-  fi
-
-  if [[ "$USER" == "rick" ]]; then
-    if [ -f '/home/rick/Downloads/google-cloud-sdk/path.zsh.inc' ]; then . '/home/rick/Downloads/google-cloud-sdk/path.zsh.inc'; fi
-    if [ -f '/home/rick/Downloads/google-cloud-sdk/completion.zsh.inc' ]; then . '/home/rick/Downloads/google-cloud-sdk/completion.zsh.inc'; fi
-
-    # Add deno completions to search path
-    if [[ ":$FPATH:" != *":/home/rick/.zsh/completions:"* ]]; then export FPATH="/home/rick/.zsh/completions:$FPATH"; fi
-  fi
-
-  if [[ "$USER" == "rick-arvore" ]]; then
-    # opencode
-    export PATH="/home/rick-arvore/.opencode/bin:$PATH"
-  fi
-
-
-  export PATH="/home/rick/.bun/bin:$PATH"
-
 elif [[ "$(uname)" == "Darwin" ]]; then
-  # The next line updates PATH for the Google Cloud SDK.
-  # if [ -f '/Users/ricardo/google-cloud-sdk/path.zsh.inc' ]; then . '/Users/ricardo/google-cloud-sdk/path.zsh.inc'; fi
-  # The next line enables shell command completion for gcloud.
-  # if [ -f '/Users/ricardo/google-cloud-sdk/completion.zsh.inc' ]; then . '/Users/ricardo/google-cloud-sdk/completion.zsh.inc'; fi
-
-  # opam configuration
-  [[ ! -r /Users/ricardo/.opam/opam-init/init.zsh ]] || source /Users/ricardo/.opam/opam-init/init.zsh  > /dev/null 2> /dev/null
-
-  # pnpm
-  export PNPM_HOME="/Users/ricardo/Library/pnpm"
-  case ":$PATH:" in
-    *":$PNPM_HOME:"*) ;;
-    *) export PATH="$PNPM_HOME:$PATH" ;;
-  esac
-  # pnpm end
-
-  # initialise completions with ZSH's compinit
-  autoload -Uz compinit && compinit
-
-  # Added by Antigravity
-  export PATH="/Users/ricardo/.antigravity/antigravity/bin:$PATH"
-  
-  # opencode
-  export PATH=/home/rick/.opencode/bin:$PATH
+  export DOTNET_ROOT=/usr/local/share/dotnet
+  export PNPM_HOME="$HOME/Library/pnpm"
+  [ -r "$HOME/.opam/opam-init/init.zsh" ] && source "$HOME/.opam/opam-init/init.zsh" &>/dev/null
 fi
 
-[ -f "$HOME/ai-scripts/shell/cpath.zsh" ] && source "$HOME/ai-scripts/shell/cpath.zsh"
+for sdk in path completion; do
+  [ -f "$HOME/Downloads/google-cloud-sdk/$sdk.zsh.inc" ] && source "$HOME/Downloads/google-cloud-sdk/$sdk.zsh.inc"
+done
+unset sdk
+[ -s "$HOME/.bun/_bun" ] && source "$HOME/.bun/_bun"
+[ -f "$HOME/.deno/env" ] && source "$HOME/.deno/env"
 
-
-
-# opencode
-export PATH=/home/rick/.opencode/bin:$PATH
-
-# bun completions
-[ -s "/home/rick/.bun/_bun" ] && source "/home/rick/.bun/_bun"
-
-# >>> Codex installer >>>
-export PATH="/home/rick-arvore/.local/bin:$PATH"
-# <<< Codex installer <<<
-
-# kimi-code
-export PATH="/home/rick-arvore/.kimi-code/bin:$PATH"
+# PATH: a new tool gets one line here. (N) skips folders this machine does not have.
+typeset -U path
+path=(
+  $HOME/.deno/bin(N)
+  $HOME/.opencode/bin(N)
+  $HOME/.kimi-code/bin(N)
+  $HOME/.local/bin
+  $HOME/.bun/bin(N)
+  $HOME/.antigravity/antigravity/bin(N)
+  $HOME/Library/pnpm(N)
+  $path
+  $HOME/.zen/zen(N)
+  $TREE_PATH/machado/bin(N)
+  $SCRIPTS
+)
+export PATH
