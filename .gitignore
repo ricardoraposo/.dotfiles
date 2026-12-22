@@ -1,16 +1,27 @@
-tags
 .DS_Store
-*/**/lazy-lock.json
+tags
+*.bak
+*.bak-*
+*.log
 .serena
+node_modules/
+lazy-lock.json
 
-# OpenCode
-opencode/.config/opencode/node_modules/
-opencode/.config/opencode/opencode-notifier-state.json
+# secrets: this repo is public
+.env
+.env.*
+*token*.json
+auth.json
+service.json
+.zsh_tokens
 
-# pi
-pi/.pi/agent/extensions/herdr-agent-state.ts
+# apps write their state next to their config; only the files listed here are versioned
+opencode/.config/opencode/*
+!opencode/.config/opencode/agent/
+!opencode/.config/opencode/skills/
+!opencode/.config/opencode/opencode.jsonc
+!opencode/.config/opencode/tui.json
+!opencode/.config/opencode/cli.json
 
-herdr/.config/herdr/herdr-client.log
-herdr/.config/herdr/herdr-server.log
-herdr/.config/herdr/release-notes.json
-herdr/.config/herdr/session.json
+herdr/.config/herdr/*
+!herdr/.config/herdr/config.toml
