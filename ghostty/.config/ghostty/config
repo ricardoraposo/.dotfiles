@@ -1,12 +1,6 @@
 shell-integration = zsh
 
-
-font-family = IosevkaTermSlab Nerd Font
-font-size = 11
-font-thicken = true
-font-thicken-strength = 200
-
-font-variation = wght=600
+font-size = 10
 
 adjust-cell-height = 1
 
