@@ -5,6 +5,7 @@ tags
 *.log
 .serena
 node_modules/
+__pycache__/
 lazy-lock.json
 
 # secrets: this repo is public

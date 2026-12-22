@@ -50,11 +50,13 @@ floating_modifier $mod
 
 default_orientation vertical
 
-for_window [app_id="^(?!openscreen$).*"] split toggle
+for_window [app_id="^(?!(openscreen|io.github.ricardoraposo.Camlight)$).*"] split toggle
 for_window [app_id="openscreen" title="^openscreen$"] floating enable, border none, sticky enable, move position center
 # Janelas de jogos Proton/launchers (EA App etc.) quebram o render quando em tile
 for_window [class="^steam_app_"] floating enable
 bindsym $mod+Shift+o exec ~/.local/bin/openscreen-bar toggle
+for_window [app_id="io.github.ricardoraposo.Camlight"] floating enable, sticky enable
+bindsym $mod+c exec ~/.local/bin/camlight
 
 # move tiling windows via drag & drop by left-clicking into the title bar,
 # or left-clicking anywhere into the window while holding the floating modifier.

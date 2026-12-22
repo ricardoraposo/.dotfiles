@@ -10,7 +10,8 @@ sudo dnf -y install \
        gettext curl glibc-gconv-extra git zsh stow wget fd-find \
        openssl-devel ncurses-devel wxGTK-devel lazygit pass pass-otp yazi zathura zathura-pdf-poppler \
        bat jq tmux btop \
-       sway swaybg swaylock waybar rofi kanshi grim slurp wl-clipboard network-manager-applet pavucontrol
+       sway swaybg swaylock waybar rofi kanshi grim slurp wl-clipboard network-manager-applet pavucontrol \
+       python3-gobject gtk4 libadwaita
 
 # change shell to zsh if not already zsh
 if [ "$SHELL" != "$(which zsh)" ]; then
@@ -36,7 +37,7 @@ rm -rf ~/.zshrc ~/.bashrc
 ~/.dotfiles/link.sh
 
 systemctl --user daemon-reload
-systemctl --user enable --now audio-autoswitch.service
+systemctl --user enable --now audio-autoswitch.service camlight.service
 
 export PATH="$HOME/.local/bin:$PATH"
 

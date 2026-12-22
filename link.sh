@@ -7,7 +7,7 @@ set -euo pipefail
 cd "$(dirname "$(readlink -f "$0")")"
 
 common=(zsh bash git tmux vim nvim kitty ghostty starship mise opencode herdr fonts)
-linux=(sway waybar kanshi audio apps)
+linux=(sway waybar kanshi audio camlight apps)
 mac=(aerospace yabai)
 
 # apps that write state next to their config: link file by file, so the state stays out of the repo

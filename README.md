@@ -16,11 +16,12 @@ git clone git@github.com:ricardoraposo/.dotfiles.git ~/.dotfiles
 | Where | Packages |
 | --- | --- |
 | Everywhere | `zsh` `bash` `git` `tmux` `vim` `nvim` `kitty` `ghostty` `starship` `mise` `opencode` `herdr` `fonts` |
-| Linux | `sway` `waybar` `kanshi` `audio` `apps` |
+| Linux | `sway` `waybar` `kanshi` `audio` `camlight` `apps` |
 | Mac | `aerospace` `yabai` |
 | Not linked | `i3` (old, before sway) |
 
 - `audio`: moves the sound to the Bluetooth headset when it connects, and back to the laptop when it leaves.
+- `camlight`: panel for the webcam exposure, on `Super+C`. `camlight --preset tarde` applies a preset without the panel, and a service reapplies the last one when the camera connects. Tests: `cd ~/.local/share/camlight && python3 -m unittest discover -s tests -t .`
 - `apps`: launchers and updaters in `~/.local/bin`, with their menu entries.
 - `scripts` and `wallpapers` are not packages: `scripts` is on the `PATH`, and sway reads `wallpapers` from here.
 

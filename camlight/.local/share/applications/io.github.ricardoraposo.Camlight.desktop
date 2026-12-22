@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Luz da câmera
+Comment=Ajusta a exposição da webcam
+Exec=camlight
+Icon=camera-web
+Categories=Utility;
+Keywords=webcam;camera;exposição;brilho;
